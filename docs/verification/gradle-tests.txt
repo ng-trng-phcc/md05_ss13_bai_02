@@ -1,0 +1,5 @@
+{'name': 'com.rikkei.banking.transaction.OfflineMonitoringTests', 'tests': '4', 'skipped': '0', 'failures': '0', 'errors': '0', 'timestamp': '2026-12-01T18:47:04.723Z', 'hostname': 'localhost.localdomain', 'time': '3.152'}
+healthHidesDetailsAndRegistryExportsRealJvmMetrics()
+realRequestValidationIsPreserved()
+realUnavailableUpstreamIs503NotManufacturedSuccess()
+onlyIntendedEndpointsExistAndShutdownPostCannotStopApp()

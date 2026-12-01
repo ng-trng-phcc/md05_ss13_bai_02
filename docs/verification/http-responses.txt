@@ -1,0 +1,65 @@
+GET /actuator/health
+HTTP/1.1 200 
+X-Request-ID: d279794a-3422-4a92-ab18-25e52476f74c
+Content-Type: application/vnd.spring-boot.actuator.v3+json
+Transfer-Encoding: chunked
+Date: Tue, 01 Dec 2026 18:49:52 GMT
+
+{"groups":["liveness","readiness"],"status":"UP"}
+GET /actuator/prometheus
+HTTP/1.1 200 
+X-Request-ID: 96a82542-5382-4a7f-8216-dbd77a59c0a3
+Content-Type: text/plain;version=0.0.4;charset=utf-8
+Content-Length: 16574
+Date: Tue, 01 Dec 2026 18:49:52 GMT
+
+# HELP application_ready_time_seconds Time taken for the application to be ready to service requests
+# TYPE application_ready_time_seconds gauge
+application_ready_time_seconds{main_application_class="com.rikkei.banking.transaction.TransactionApplication"} 3.302
+# HELP application_started_time_seconds Time taken to start the application
+# TYPE application_started_time_seconds gauge
+application_started_time_seconds{main_application_class="com.rikkei.banking.transaction.TransactionApplication"} 3.188
+# HELP disk_free_bytes Usable space for path
+# TYPE disk_free_bytes gauge
+disk_free_bytes{path="/home/deploy/."} 1.676027904E10
+
+GET /actuator
+HTTP/1.1 200 
+X-Request-ID: 683c52a0-a997-4a1e-b1ac-0c1f86b662ff
+Content-Type: application/vnd.spring-boot.actuator.v3+json
+Content-Length: 331
+Date: Tue, 01 Dec 2026 18:49:52 GMT
+
+{"_links":{"self":{"href":"http://172.17.0.1:8082/actuator","templated":false},"health":{"href":"http://172.17.0.1:8082/actuator/health","templated":false},"health-path":{"href":"http://172.17.0.1:8082/actuator/health/{*path}","templated":true},"prometheus":{"href":"http://172.17.0.1:8082/actuator/prometheus","templated":false}}}
+GET /actuator/env
+HTTP/1.1 404 
+X-Request-ID: 68af9d53-8331-4df3-b7cd-9752e14ecf91
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Tue, 01 Dec 2026 18:49:52 GMT
+
+{"timestamp":"2026-12-01T18:49:52.700349118Z","status":404,"error":"Not Found","message":"Resource not found","path":"/actuator/env","requestId":"68af9d53-8331-4df3-b7cd-9752e14ecf91"}
+GET /actuator/beans
+HTTP/1.1 404 
+X-Request-ID: 97e6e60b-f259-48b7-8732-6b257b2b7e40
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Tue, 01 Dec 2026 18:49:52 GMT
+
+{"timestamp":"2026-12-01T18:49:52.709610700Z","status":404,"error":"Not Found","message":"Resource not found","path":"/actuator/beans","requestId":"97e6e60b-f259-48b7-8732-6b257b2b7e40"}
+GET /actuator/configprops
+HTTP/1.1 404 
+X-Request-ID: 7a8c4cc5-dadd-4e75-b00e-8739b0e1a7eb
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Tue, 01 Dec 2026 18:49:52 GMT
+
+{"timestamp":"2026-12-01T18:49:52.718621438Z","status":404,"error":"Not Found","message":"Resource not found","path":"/actuator/configprops","requestId":"7a8c4cc5-dadd-4e75-b00e-8739b0e1a7eb"}
+GET /actuator/mappings
+HTTP/1.1 404 
+X-Request-ID: 6163c78b-e505-45df-bca6-7cd028f3a741
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Tue, 01 Dec 2026 18:49:52 GMT
+
+{"timestamp":"2026-12-01T18:49:52.728313656Z","status":404,"error":"Not Found","message":"Resource not found","path":"/actuator/mappings","requestId":"6163c78b-e505-45df-bca6-7cd028f3a741"}

@@ -1,0 +1,24 @@
+GET /actuator
+HTTP/1.1 200 
+X-Request-ID: f352ef12-6676-4ed8-8d18-fd2398d7ec22
+Content-Type: application/vnd.spring-boot.actuator.v3+json
+Content-Length: 319
+Date: Tue, 01 Dec 2026 18:44:40 GMT
+
+{"_links":{"self":{"href":"http://172.17.0.1:8082/actuator","templated":false},"info":{"href":"http://172.17.0.1:8082/actuator/info","templated":false},"health":{"href":"http://172.17.0.1:8082/actuator/health","templated":false},"health-path":{"href":"http://172.17.0.1:8082/actuator/health/{*path}","templated":true}}}
+GET /actuator/health
+HTTP/1.1 200 
+X-Request-ID: 9b788fe1-bcea-46dc-9f88-ff3b0c37f076
+Content-Type: application/vnd.spring-boot.actuator.v3+json
+Transfer-Encoding: chunked
+Date: Tue, 01 Dec 2026 18:44:40 GMT
+
+{"components":{"diskSpace":{"details":{"total":20617822208,"free":16762945536,"threshold":10485760,"path":"/home/deploy/.","exists":true},"status":"UP"},"livenessState":{"status":"UP"},"ping":{"status":"UP"},"readinessState":{"status":"UP"},"ssl":{"details":{"expiringChains":[],"invalidChains":[],"validChains":[]},"status":"UP"}},"groups":["liveness","readiness"],"status":"UP"}
+GET /actuator/prometheus
+HTTP/1.1 404 
+X-Request-ID: 02cba7da-24d8-4d7a-a866-fd9c46b2dda6
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Tue, 01 Dec 2026 18:44:40 GMT
+
+{"timestamp":"2026-12-01T18:44:40.391039304Z","status":404,"error":"Not Found","message":"Resource not found","path":"/actuator/prometheus","requestId":"02cba7da-24d8-4d7a-a866-fd9c46b2dda6"}

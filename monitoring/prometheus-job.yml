@@ -1,0 +1,5 @@
+# Job fragment for the independent, temporary test Prometheus (not Exercise 01).
+job_name: 'backend-actuator'
+metrics_path: '/actuator/prometheus'
+static_configs:
+  - targets: ['host.docker.internal:8082']

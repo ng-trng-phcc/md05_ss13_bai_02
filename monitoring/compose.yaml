@@ -1,0 +1,14 @@
+name: ss13-bai02-monitoring
+services:
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    container_name: ss13-bai02-prometheus-test
+    ports:
+      - "127.0.0.1:9092:9090"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    mem_limit: 256m
+# A separate bridge and an ephemeral TSDB: Exercise 01's network/config/data
+# are never modified. docker compose down removes only this test stack.

@@ -1,0 +1,17 @@
+   3674 deploy   java -jar /home/deploy/ss13-bai-01/scripts/../ecommerce-backend.jar
+State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+LISTEN 0      4096       127.0.0.1:9090      0.0.0.0:*          
+LISTEN 0      100                *:8080            *:*    users:(("java",pid=3674,fd=9))
+ss13-bai01-prometheus prom/prometheus:v3.16.0 Up 51 minutes 127.0.0.1:9090->9090/tcp
+bridge
+host
+none
+ss13-bai-01_default
+{"status":"UP"}
+
+-rw-r--r-- 1 deploy deploy 25M Dec  1 18:48 /home/deploy/ss13-bai-02/transaction-service.jar
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"__name__":"up","instance":"host.docker.internal:8080","job":"backend"},"value":[1796151634.029,"1"]}]}}
+{"status":"success","data":{"activeTargets":[{"discoveredLabels":{"__address__":"host.docker.internal:8080","__always_scrape_classic_histograms__":"false","__convert_classic_histograms_to_nhcb__":"false","__metrics_path__":"/actuator/prometheus","__scheme__":"http","__scrape_interval__":"15s","__scrape_native_histograms__":"false","__scrape_timeout__":"10s","job":"backend"},"labels":{"instance":"host.docker.internal:8080","job":"backend"},"scrapePool":"backend","scrapeUrl":"http://host.docker.internal:8080/actuator/prometheus","globalUrl":"http://host.docker.internal:8080/actuator/prometheus","lastError":"","lastScrape":"2026-12-01T19:00:24.525759448Z","lastScrapeDuration":0.006691668,"health":"up","scrapeInterval":"15s","scrapeTimeout":"10s"}],"droppedTargets":[],"droppedTargetCounts":{"backend":0}}}CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+fda87fee8a95df55cbe4047623d4beb84c72d68dae644c79b5bb5347dd0a6cb7
+DRIVER    VOLUME NAME
+local     ss13-bai-01_prometheus-data

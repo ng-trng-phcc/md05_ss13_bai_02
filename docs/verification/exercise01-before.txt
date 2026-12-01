@@ -1,0 +1,2 @@
+66bc919431eea46ede22220ae60bfd71511dc32289016f5821c84e7c5f125e4e  /home/deploy/ss13-bai-01/prometheus/prometheus.yml
+[{"Subnet":"172.18.0.0/16","Gateway":"172.18.0.1"}]

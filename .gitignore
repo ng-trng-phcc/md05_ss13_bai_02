@@ -1,0 +1,9 @@
+.gradle/
+build/
+*.log
+*.pid
+.idea/
+.vscode/
+.env
+*.key
+*.pem

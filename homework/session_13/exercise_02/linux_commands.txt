@@ -1,0 +1,318 @@
+MD05 / SS13 / Bài 02 — nhật ký lệnh thực thi, 02-12-2026 (Asia/Ho_Chi_Minh)
+HOST = openSUSE workstation; GUEST = staging-server via SSH; CONTAINER = Docker.
+Source inspection was read-only. No tokens, credentials or unrelated history recorded.
+
+SOURCE DISCOVERY / PREFLIGHT (before the approved source copy)
+[HOST] git -C /home/white_ember/Downloads/Backup_OS/DevOps-Lab/md05_ss06_bai_04 status --short
+[HOST] git -C /home/white_ember/Downloads/Backup_OS/DevOps-Lab/md05_ss06_bai_04 log -1 --format='%H %s'
+[HOST] gh api repos/ng-trng-phcc/md05_ss06_bai_04/commits/main --jq .sha
+[HOST] find transaction-service/src -type f
+[HOST] cat transaction-service/build.gradle transaction-service/settings.gradle transaction-service/src/main/resources/application.yml transaction-service/gradle/wrapper/gradle-wrapper.properties
+[HOST] Read TransactionService.java, AccountServiceClient.java, controller, DTOs and RestTemplateConfig.java.
+[HOST] Inspected QuickBite build.gradle/configuration read-only; no alternate project selected.
+[HOST] virsh -c qemu:///system list --all
+[HOST] java -version
+[HOST] gh auth status
+[HOST] gh api repos/ng-trng-phcc/md05_ss13_bai_02 --jq .html_url
+[HOST] ss -ltnp '( sport = :8082 or sport = :9092 )'
+[GUEST via rikkei-deploy] hostname; free -m; df -h /; java -version
+[GUEST] ss -ltnp '( sport = :8082 or sport = :9092 or sport = :9090 )'
+[GUEST] docker --version; docker compose version
+[GUEST] docker ps --format '{{.Names}} {{.Status}} {{.Ports}}'
+[GUEST] cat /home/deploy/ss13-bai-01/prometheus/prometheus.yml
+[GUEST] curl -fsS http://127.0.0.1:8080/actuator/health
+[GUEST] curl -fsS http://127.0.0.1:9090/api/v1/targets
+[GUEST via rikkei-staging] sudo -n ufw status verbose
+[GUEST] sudo -n iptables -S SS10_UFW_DOCKER
+[GUEST] sudo -n sshd -T | grep -E '^(permitrootlogin|passwordauthentication|pubkeyauthentication|allowtcpforwarding) '
+
+APPROVED COPY (only transaction-service; no .git, databases, credentials)
+[HOST] mkdir -p /home/white_ember/DevOps-Lab/md05_ss13_bai_02
+[HOST] cp -a /home/white_ember/Downloads/Backup_OS/DevOps-Lab/md05_ss06_bai_04/transaction-service/. /home/white_ember/DevOps-Lab/md05_ss13_bai_02/
+[HOST] cp build.gradle src/main/resources/application.yml docs/baseline/  # from selected service
+
+Subsequent commands are timestamped automatically below. Logs accompany verification.
+
+[HOST] 2026-12-02T01:42:24.595139+07:00
+./gradlew --version && ./gradlew --no-daemon --max-workers=2 clean test bootJar | tee /tmp/opencode/ss13-bai02/baseline-build.log
+
+[HOST] 2026-12-02T01:42:52.529303+07:00
+find src -type f -print; cat src/main/java/com/rikkei/banking/transaction/exception/GlobalExceptionHandler.java; cat src/main/java/com/rikkei/banking/transaction/exception/ApiError.java; sha256sum build.gradle src/main/resources/application.yml gradle/wrapper/gradle-wrapper.jar; ssh rikkei-staging 'sudo -n ufw status numbered; sudo -n iptables -S SS10_UFW_DOCKER' > /tmp/opencode/ss13-bai02/firewall-before.txt; ssh rikkei-deploy 'sha256sum /home/deploy/ss13-bai-01/prometheus/prometheus.yml; docker network inspect ss13-bai-01_default --format "{{json .IPAM.Config}}"' > /tmp/opencode/ss13-bai02/ss13-bai01-before.txt
+
+[HOST] 2026-12-02T01:44:31.304620+07:00
+chmod +x scripts/*.sh scripts/*.py
+ssh rikkei-deploy "mkdir -p /home/deploy/ss13-bai-02/scripts /home/deploy/ss13-bai-02/baseline; ss -ltn \"( sport = :8082 or sport = :18082 )\""
+scp build/libs/transaction-service.jar rikkei-deploy:/home/deploy/ss13-bai-02/transaction-service.jar
+scp scripts/start-backend.sh scripts/stop-backend.sh scripts/offline-business-tests.py rikkei-deploy:/home/deploy/ss13-bai-02/scripts/
+ssh rikkei-deploy "cp /home/deploy/ss13-bai-02/transaction-service.jar /home/deploy/ss13-bai-02/baseline/transaction-service.jar; /home/deploy/ss13-bai-02/scripts/start-backend.sh"
+ssh rikkei-deploy "python3 /home/deploy/ss13-bai-02/scripts/offline-business-tests.py" | tee docs/baseline/business-results.txt
+ssh rikkei-deploy 'for path in /actuator /actuator/health /actuator/prometheus; do echo "GET $path"; curl --noproxy "*" -sS -i "http://172.17.0.1:8082$path"; echo; done' | tee docs/baseline/endpoint-results.txt
+ssh rikkei-deploy "/home/deploy/ss13-bai-02/scripts/stop-backend.sh"
+
+[HOST] 2026-12-02T01:45:04.140024+07:00
+cp /tmp/opencode/ss13-bai02/baseline-build.log docs/baseline/build.txt
+./gradlew --no-daemon --max-workers=2 dependencies --configuration runtimeClasspath > docs/baseline/runtimeClasspath.txt
+find /home/white_ember/.gradle/caches/modules-2/files-2.1/org.springframework.boot -path "*/4.1.0/*/*.jar" -type f | grep -E "actuator-autoconfigure|actuator-4|spring-boot-4"
+
+[HOST] 2026-12-02T01:46:47.698017+07:00
+./gradlew --no-daemon --max-workers=2 clean test bootJar | tee /tmp/opencode/ss13-bai02/final-build.log && ./gradlew --no-daemon --max-workers=2 dependencyInsight --dependency micrometer-registry-prometheus --configuration runtimeClasspath | tee /tmp/opencode/ss13-bai02/registry-dependency.txt && ./gradlew --no-daemon --max-workers=2 dependencies --configuration runtimeClasspath > /tmp/opencode/ss13-bai02/runtimeClasspath.txt
+
+[HOST] 2026-12-02T01:48:21.068344+07:00
+mkdir -p docs/verification
+cp /tmp/opencode/ss13-bai02/final-build.log docs/verification/build.txt
+cp /tmp/opencode/ss13-bai02/registry-dependency.txt docs/verification/dependency-insight.txt
+cp /tmp/opencode/ss13-bai02/runtimeClasspath.txt docs/verification/runtimeClasspath.txt
+python3 - <<'PY'
+import xml.etree.ElementTree as ET
+from pathlib import Path
+out=[]
+for p in Path("build/test-results/test").glob("TEST-*.xml"):
+    root=ET.parse(p).getroot()
+    out.append(str(root.attrib))
+    out += [t.attrib["name"] for t in root.findall("testcase")]
+print("\n".join(out))
+Path("docs/verification/gradle-tests.txt").write_text("\n".join(out)+"\n")
+PY
+chmod +x scripts/*.sh scripts/*.py
+scp build/libs/transaction-service.jar rikkei-deploy:/home/deploy/ss13-bai-02/transaction-service.jar
+scp scripts/*.sh scripts/*.py rikkei-deploy:/home/deploy/ss13-bai-02/scripts/
+ssh rikkei-deploy "mkdir -p /home/deploy/ss13-bai-02/monitoring"
+scp monitoring/* rikkei-deploy:/home/deploy/ss13-bai-02/monitoring/
+ssh rikkei-deploy "/home/deploy/ss13-bai-02/scripts/start-backend.sh"
+ssh rikkei-deploy "cd /home/deploy/ss13-bai-02/monitoring && docker compose config -q && docker compose up -d"
+ssh rikkei-deploy "docker exec ss13-bai02-prometheus-test promtool check config /etc/prometheus/prometheus.yml; docker exec ss13-bai02-prometheus-test cat /etc/hosts; docker network inspect ss13-bai02-monitoring_default --format '{{.Id}} {{json .IPAM.Config}}'"
+
+[HOST] 2026-12-02T01:48:51.523729+07:00
+ssh rikkei-deploy "python3 /home/deploy/ss13-bai-02/scripts/offline-business-tests.py" | tee docs/verification/business-results.txt
+ssh rikkei-deploy 'curl -sS http://127.0.0.1:9092/api/v1/targets; echo; docker exec ss13-bai02-prometheus-test sh -c "wget -T 3 -S -O /dev/null http://host.docker.internal:8082/actuator/health"' | tee docs/verification/initial-container-connectivity.txt
+ssh rikkei-staging 'sudo -n iptables -S ufw-user-input; sudo -n ip -4 addr show docker0'
+
+[HOST] 2026-12-02T01:49:18.384570+07:00
+ssh rikkei-staging 'ip -4 addr show br-3aa30601ef49; sudo -n ufw allow in on br-3aa30601ef49 from 172.19.0.0/16 to 172.17.0.1 port 8082 proto tcp comment "ss13-bai02-temporary-scrape"; sudo -n ufw status numbered' | tee docs/verification/temporary-firewall-rule.txt
+ssh rikkei-deploy 'docker exec ss13-bai02-prometheus-test sh -c "wget -T 3 -S -O /dev/null http://host.docker.internal:8082/actuator/health"'
+ssh -M -S /tmp/opencode/ss13-bai02/tunnel.sock -fNT -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -L 127.0.0.1:9092:127.0.0.1:9092 rikkei-deploy
+curl -fsS -o /dev/null -w "Temporary UI HTTP %{http_code}\n" http://127.0.0.1:9092/targets
+
+[HOST] 2026-12-02T01:49:50.443805+07:00
+ssh rikkei-deploy 'python3 - <<"PY"
+import zipfile
+p="/home/deploy/ss13-bai-02/transaction-service.jar"
+with zipfile.ZipFile(p) as z:
+    text=z.read("BOOT-INF/classes/application.yml").decode()
+    assert "access: none" in text and "exclude: env,shutdown" in text
+    print(text)
+PY' > docs/verification/effective-jar-configuration.txt
+ssh rikkei-deploy "python3 /home/deploy/ss13-bai-02/scripts/verify.py" | tee docs/verification/runtime-results.txt
+ssh rikkei-deploy 'for i in $(seq 1 10); do curl --noproxy "*" -sS -o /dev/null -H "Content-Type: application/json" -d "{}" http://172.17.0.1:8082/api/transactions/transfer; done; ss -ltnp "( sport = :8080 or sport = :8082 )"; free -m'
+ssh rikkei-deploy 'for path in /actuator/health /actuator/prometheus /actuator /actuator/env /actuator/beans /actuator/configprops /actuator/mappings; do echo "GET $path"; curl --noproxy "*" -sS -i "http://172.17.0.1:8082$path" | head -n 15; echo; done' > docs/verification/http-responses.txt
+
+[HOST] 2026-12-02T01:51:20.063127+07:00
+python3 /tmp/opencode/ss13-bai02/capture-kitty.py 01 01_gradle_dependencies.png /tmp/opencode/ss13-bai02/evidence-dependencies.sh
+python3 /tmp/opencode/ss13-bai02/capture-kitty.py 02 02_actuator_configuration.png /tmp/opencode/ss13-bai02/evidence-configuration.sh
+python3 /tmp/opencode/ss13-bai02/capture-kitty.py 03 03_health_endpoint.png /tmp/opencode/ss13-bai02/evidence-health.sh
+python3 /tmp/opencode/ss13-bai02/capture-kitty.py 04 04_prometheus_metrics.png /tmp/opencode/ss13-bai02/evidence-metrics.sh
+python3 /tmp/opencode/ss13-bai02/capture-kitty.py 05 05_sensitive_endpoints_blocked.png /tmp/opencode/ss13-bai02/evidence-security.sh
+
+[HOST] 2026-12-02T01:53:38.815273+07:00
+hyprctl dispatch 'hl.dsp.focus({ workspace = 8 })'
+nohup firefox --no-remote --profile /tmp/opencode/ss13-bai02/browser-profile "http://127.0.0.1:9092/graph?g0.expr=up%7Bjob%3D%22backend-actuator%22%7D&g0.tab=1" > /tmp/opencode/ss13-bai02/browser.log 2>&1 < /dev/null & echo $! > /tmp/opencode/ss13-bai02/browser.pid
+nohup code --new-window --disable-extensions --user-data-dir /tmp/opencode/ss13-bai02/vscode --goto "$PWD/src/main/resources/application.yml:17" > /tmp/opencode/ss13-bai02/code.log 2>&1 < /dev/null & echo $! > /tmp/opencode/ss13-bai02/code-launch.pid
+
+[HOST] 2026-12-02T01:54:36.836488+07:00
+python3 - <<'PY'
+import json, pathlib, subprocess, time
+root=pathlib.Path("homework/session_13/exercise_02")
+for pidfile, outfile in [("code-launch.pid", "02_actuator_configuration.png"), ("browser.pid", "06_prometheus_target_up.png")]:
+    clients=json.loads(subprocess.check_output(["hyprctl", "-j", "clients"]))
+    if pidfile.startswith("code"):
+        c=next(c for c in clients if c["class"]=="com.microsoft.VSCode" and "application.yml" in c["title"])
+    else:
+        pid=int(pathlib.Path("/tmp/opencode/ss13-bai02/"+pidfile).read_text())
+        c=next(c for c in clients if c["pid"]==pid)
+    selector="address:"+c["address"]
+    for dsp in [f"hl.dsp.window.move({{ workspace = 8, window = \"{selector}\", follow = true }})", f"hl.dsp.window.fullscreen({{ mode = \"fullscreen\", action = \"set\", window = \"{selector}\" }})", f"hl.dsp.focus({{ window = \"{selector}\" }})"]:
+        subprocess.run(["hyprctl","dispatch",dsp],check=True)
+    time.sleep(2)
+    assert "workspace 8 (8)" in subprocess.check_output(["hyprctl","activeworkspace"]).decode()
+    active=json.loads(subprocess.check_output(["hyprctl","-j","activewindow"]))
+    assert active["address"] == c["address"],active
+    subprocess.run(["grim",str(root/outfile)],check=True)
+    print(outfile,c["class"],c["pid"])
+PY
+
+[HOST] 2026-12-02T01:55:38.171057+07:00
+hyprctl dispatch 'hl.dsp.focus({ window = "address:0x5571cf09bdf0" })'
+hyprctl dispatch 'hl.dsp.send_shortcut({ mods = "", key = "Escape", window = "address:0x5571cf09bdf0" })'
+hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "fullscreen", action = "set", window = "address:0x5571cf09bdf0" })'
+python3 - <<'PY'
+import subprocess,time
+# Allow the dismissal animation to finish before a real screen capture.
+time.sleep(1)
+subprocess.run(["grim","/tmp/opencode/ss13-bai02/config-after-escape.png"],check=True)
+PY
+
+[HOST] 2026-12-02T01:57:24.665533+07:00
+python3 - <<'PY'
+from PIL import Image
+from pathlib import Path
+import hashlib
+root=Path("homework/session_13/exercise_02")
+lines=[]
+for p in sorted(root.glob("*.png")):
+    with Image.open(p) as image:
+        image.verify()
+    with Image.open(p) as image:
+        assert image.size == (2560,1440)
+    lines.append(hashlib.sha256(p.read_bytes()).hexdigest()+"  "+p.name)
+print("\n".join(lines))
+(root/"SHA256SUMS").write_text("\n".join(lines)+"\n")
+PY
+for p in homework/session_13/exercise_02/*.png; do printf "\n%s\n" "$p"; tesseract "$p" stdout 2>/dev/null | grep -iE "actuator|prometheus|UP|404|backend-actuator" | head -n 6; done
+ssh rikkei-deploy "python3 /home/deploy/ss13-bai-02/scripts/verify.py" > docs/verification/runtime-results.txt
+ssh rikkei-deploy "python3 /home/deploy/ss13-bai-02/scripts/offline-business-tests.py" > docs/verification/business-results.txt
+ssh rikkei-deploy "curl --noproxy '*' -fsS http://172.17.0.1:8082/actuator/prometheus" > docs/verification/prometheus-exposition.txt
+cp /tmp/opencode/ss13-bai02/evidence-*.sh scripts/
+python3 - <<'PY'
+from pathlib import Path
+import hashlib,json
+source=Path("/home/white_ember/Downloads/Backup_OS/DevOps-Lab/md05_ss06_bai_04/transaction-service")
+checks={}
+for p in sorted(source.joinpath("src/main/java").rglob("*.java")):
+    relative=p.relative_to(source)
+    assert p.read_bytes()==Path(relative).read_bytes(), relative
+    checks[str(relative)]=hashlib.sha256(p.read_bytes()).hexdigest()
+for relative in ["gradlew","gradlew.bat","settings.gradle","gradle/wrapper/gradle-wrapper.jar","gradle/wrapper/gradle-wrapper.properties"]:
+    assert (source/relative).read_bytes()==Path(relative).read_bytes(),relative
+    checks[relative]=hashlib.sha256(Path(relative).read_bytes()).hexdigest()
+Path("docs/source-integrity.json").write_text(json.dumps(checks,indent=2)+"\n")
+print("Unchanged:",len(checks),"Java/wrapper/settings files verified byte-for-byte.")
+PY
+
+[HOST] 2026-12-02T01:58:41.210796+07:00
+hyprctl dispatch 'hl.dsp.focus({ window = "address:0x5571cf09bdf0" })'
+hyprctl dispatch 'hl.dsp.send_shortcut({ mods = "CTRL", key = "1", window = "address:0x5571cf09bdf0" })'
+hyprctl dispatch 'hl.dsp.send_shortcut({ mods = "CTRL", key = "Home", window = "address:0x5571cf09bdf0" })'
+python3 - <<'PY'
+import subprocess,time,json
+# Real editor capture after navigation, with no image edits.
+time.sleep(1)
+a=json.loads(subprocess.check_output(["hyprctl","-j","activewindow"]))
+assert a["address"]=="0x5571cf09bdf0" and a["workspace"]["id"]==8
+subprocess.run(["grim","homework/session_13/exercise_02/02_actuator_configuration.png"],check=True)
+PY
+
+[HOST] 2026-12-02T01:59:48.077113+07:00
+grep -E "scrape_samples|http_server_requests_seconds_count.*=>|up\\{" docs/verification/runtime-results.txt
+ssh rikkei-deploy "/home/deploy/ss13-bai-02/scripts/stop-backend.sh"
+ssh rikkei-staging 'sudo -n ufw --force delete allow in on br-3aa30601ef49 from 172.19.0.0/16 to 172.17.0.1 port 8082 proto tcp'
+ssh rikkei-deploy "cd /home/deploy/ss13-bai-02/monitoring && docker compose down"
+ssh -S /tmp/opencode/ss13-bai02/tunnel.sock -O exit rikkei-deploy
+ssh rikkei-staging 'sudo -n ufw status numbered; sudo -n iptables -S SS10_UFW_DOCKER' > /tmp/opencode/ss13-bai02/firewall-after.txt
+diff -u /tmp/opencode/ss13-bai02/firewall-before.txt /tmp/opencode/ss13-bai02/firewall-after.txt
+ssh rikkei-deploy 'sha256sum /home/deploy/ss13-bai-01/prometheus/prometheus.yml; docker network inspect ss13-bai-01_default --format "{{json .IPAM.Config}}"' > /tmp/opencode/ss13-bai02/ss13-bai01-after.txt
+diff -u /tmp/opencode/ss13-bai02/ss13-bai01-before.txt /tmp/opencode/ss13-bai02/ss13-bai01-after.txt
+ssh rikkei-deploy 'ps -eo pid,user,args | grep "[j]ava"; ss -ltnp "( sport = :8080 or sport = :8082 or sport = :9090 or sport = :9092 )"; docker ps --format "{{.Names}} {{.Image}} {{.Status}} {{.Ports}}"; docker network ls --format "{{.Name}}"; curl -fsS http://127.0.0.1:8080/actuator/health; echo; curl -fsSG http://127.0.0.1:9090/api/v1/query --data-urlencode ''query=up{job="backend"}''; echo; ls -lh /home/deploy/ss13-bai-02/transaction-service.jar' | tee docs/verification/cleanup-results.txt
+virsh -c qemu:///system list --all
+
+
+[HOST] 2026-12-02T02:00:33.707351+07:00
+ssh rikkei-deploy "bash -s" <<'EOF' | tee -a docs/verification/cleanup-results.txt
+curl -fsSG http://127.0.0.1:9090/api/v1/query --data-urlencode 'query=up{job="backend"}'
+echo
+curl -fsS http://127.0.0.1:9090/api/v1/targets
+EOF
+ssh rikkei-staging 'sudo -n sshd -T | grep -E "^(permitrootlogin|passwordauthentication|pubkeyauthentication|allowtcpforwarding) "' | tee docs/verification/ssh-security-after.txt
+cp /tmp/opencode/ss13-bai02/firewall-before.txt docs/verification/firewall-before.txt
+cp /tmp/opencode/ss13-bai02/firewall-after.txt docs/verification/firewall-after.txt
+cp /tmp/opencode/ss13-bai02/ss13-bai01-before.txt docs/verification/exercise01-before.txt
+cp /tmp/opencode/ss13-bai02/ss13-bai01-after.txt docs/verification/exercise01-after.txt
+cat Dockerfile .dockerignore
+git -C /home/white_ember/Downloads/Backup_OS/DevOps-Lab/md05_ss06_bai_04 status --short
+for f in scripts/*.sh; do bash -n "$f" || exit 1; done
+python3 - <<'PY'
+import ast,hashlib
+from pathlib import Path
+for path in Path("scripts").glob("*.py"):
+    ast.parse(path.read_text())
+root=Path("homework/session_13/exercise_02")
+(root/"SHA256SUMS").write_text("".join(hashlib.sha256(p.read_bytes()).hexdigest()+"  "+p.name+"\n" for p in sorted(root.glob("*.png"))))
+print((root/"SHA256SUMS").read_text())
+PY
+
+[HOST] 2026-12-02T02:03:18.505174+07:00
+diff -u docs/baseline/build.gradle build.gradle || test $? -eq 1
+diff -u docs/baseline/application.yml src/main/resources/application.yml || test $? -eq 1
+python3 - <<'PY'
+import hashlib
+from pathlib import Path
+from PIL import Image
+root=Path("homework/session_13/exercise_02")
+for p in sorted(root.glob("*.png")):
+    with Image.open(p) as image:
+        image.verify()
+(root/"SHA256SUMS").write_text("".join(hashlib.sha256(p.read_bytes()).hexdigest()+"  "+p.name+"\n" for p in sorted(root.glob("*.png"))))
+print((root/"SHA256SUMS").read_text())
+PY
+find . -maxdepth 3 -type f -not -path "./.gradle/*" -not -path "./build/*" | sort
+find src/main/resources -type f
+./gradlew --no-daemon --max-workers=2 test bootJar | tee docs/verification/final-recheck.txt
+
+[HOST] 2026-12-02T02:04:43.300447+07:00
+git init -b main
+git config user.name "ng.trgg.phcc"
+git config user.email "phuockt04062005@gmail.com"
+chmod +x scripts/*.sh scripts/*.py
+python3 - <<'PY'
+import re, pathlib, json, hashlib
+root=pathlib.Path(".")
+for p in list(root.glob("src/**/*.java"))+list(root.glob("src/**/*.yml"))+list(root.glob("scripts/*"))+[root/"README.md"]:
+    text=p.read_text()
+    assert not re.search(r"gh[pousr]_[A-Za-z0-9]{20,}|BEGIN .*PRIVATE KEY|postgresql://",text),p
+s=json.loads(pathlib.Path("docs/source-integrity.json").read_text())
+for name,digest in s.items():
+    assert hashlib.sha256(pathlib.Path(name).read_bytes()).hexdigest()==digest,name
+print("Source integrity and credential pattern checks passed.")
+PY
+git add -A
+git diff --cached --check
+git diff --cached --stat
+git ls-files "*.jar" "*.key" "*.pem" "build/*" ".gradle/*"
+gh repo create ng-trng-phcc/md05_ss13_bai_02 --public --source=. --remote=origin --description "MD05 SS13 Exercise 02: secure Actuator and real Prometheus metrics on the existing Gradle transaction-service"
+
+[HOST] 2026-12-02T02:05:29.943506+07:00
+git diff --cached --check -- build.gradle src scripts monitoring README.md .gitignore
+git -c core.whitespace=cr-at-eol diff --cached --check -- gradlew gradlew.bat
+ssh rikkei-deploy 'docker volume ls; docker image inspect prom/prometheus:v3.16.0 --format "{{json .Config.Volumes}}"; for volume in $(docker volume ls -q); do docker volume inspect "$volume" --format "{{.Name}} {{.CreatedAt}} {{json .Labels}}"; done'
+git status --short | tail -n 8
+
+[HOST] 2026-12-02T02:06:46.594875+07:00
+ssh rikkei-deploy 'docker ps -a --filter volume=fda87fee8a95df55cbe4047623d4beb84c72d68dae644c79b5bb5347dd0a6cb7; docker volume rm fda87fee8a95df55cbe4047623d4beb84c72d68dae644c79b5bb5347dd0a6cb7; docker volume ls' | tee -a docs/verification/cleanup-results.txt
+cat >> homework/session_13/exercise_02/linux_commands.txt <<'EOF'
+
+Publication commands below are recorded before execution so the committed journal
+and the Release asset remain byte-identical. Remote results are verified afterward.
+[HOST] git add -A
+[HOST] git commit -m '02-12-26 | md05_ss13_bài_02'
+[HOST] git push -u origin main
+[HOST] git rev-parse HEAD; git ls-remote origin refs/heads/main
+[HOST] git tag ss13-bai-02; git push origin ss13-bai-02
+[HOST] gh release create ss13-bai-02 --verify-tag --title 'Session 13 - Exercise 02 - Spring Boot Actuator and Prometheus Metrics' --notes-file /tmp/opencode/ss13-bai02/release-notes.md homework/session_13/exercise_02/*.png homework/session_13/exercise_02/linux_commands.txt build.gradle src/main/resources/application.yml
+[HOST] gh release view ss13-bai-02 --json assets,url,tagName,name
+[HOST] gh release download ss13-bai-02 --dir /tmp/opencode/ss13-bai02/release-remote
+[HOST] Compared downloaded assets against all nine local files using SHA-256.
+[HOST] git status --porcelain; git ls-remote origin refs/heads/main refs/tags/ss13-bai-02
+EOF
+
+
+Publication commands below are recorded before execution so the committed journal
+and the Release asset remain byte-identical. Remote results are verified afterward.
+[HOST] git add -A
+[HOST] git commit -m '02-12-26 | md05_ss13_bài_02'
+[HOST] git push -u origin main
+[HOST] git rev-parse HEAD; git ls-remote origin refs/heads/main
+[HOST] git tag ss13-bai-02; git push origin ss13-bai-02
+[HOST] gh release create ss13-bai-02 --verify-tag --title 'Session 13 - Exercise 02 - Spring Boot Actuator and Prometheus Metrics' --notes-file /tmp/opencode/ss13-bai02/release-notes.md homework/session_13/exercise_02/*.png homework/session_13/exercise_02/linux_commands.txt build.gradle src/main/resources/application.yml
+[HOST] gh release view ss13-bai-02 --json assets,url,tagName,name
+[HOST] gh release download ss13-bai-02 --dir /tmp/opencode/ss13-bai02/release-remote
+[HOST] Compared downloaded assets against all nine local files using SHA-256.
+[HOST] git status --porcelain; git ls-remote origin refs/heads/main refs/tags/ss13-bai-02

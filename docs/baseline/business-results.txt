@@ -1,0 +1,6 @@
+PASS missing fields: HTTP 400; destinationAccountId: destinationAccountId is required; sourceAccountId: sourceAccountId is required; amount: amount is required; requestId=ss13-bai02-missing-fields
+PASS negative amount: HTTP 400; amount: amount must be greater than zero; requestId=ss13-bai02-negative-amount
+PASS zero amount: HTTP 400; amount: amount must be greater than zero; requestId=ss13-bai02-zero-amount
+PASS same accounts: HTTP 400; sourceAccountId and destinationAccountId must differ; requestId=ss13-bai02-same-accounts
+PASS closed upstream: HTTP 503; account-service is unavailable; requestId=ss13-bai02-closed-upstream
+5/5 offline cases passed. Successful account verification NOT TESTED.

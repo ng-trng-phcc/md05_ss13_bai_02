@@ -1,0 +1,26 @@
+health: 200 {"groups":["liveness","readiness"],"status":"UP"}
+prometheus: 200 text/plain;version=0.0.4;charset=utf-8
+jvm_memory_used_bytes{area="heap",id="G1 Eden Space"} 1.1534336E7
+jvm_memory_used_bytes{area="heap",id="G1 Old Gen"} 1.8874368E7
+jvm_memory_used_bytes{area="heap",id="G1 Survivor Space"} 1768400.0
+jvm_memory_used_bytes{area="nonheap",id="CodeHeap 'non-nmethods'"} 1631360.0
+jvm_memory_used_bytes{area="nonheap",id="CodeHeap 'non-profiled nmethods'"} 3225088.0
+jvm_memory_used_bytes{area="nonheap",id="CodeHeap 'profiled nmethods'"} 1.2163456E7
+jvm_memory_used_bytes{area="nonheap",id="Compressed Class Space"} 6139664.0
+jvm_memory_used_bytes{area="nonheap",id="Metaspace"} 4.7272E7
+discovery links: ['health', 'health-path', 'prometheus', 'self']
+GET /actuator/env -> 404
+GET /actuator/beans -> 404
+GET /actuator/configprops -> 404
+GET /actuator/mappings -> 404
+GET /actuator/info -> 404
+GET /actuator/metrics -> 404
+HEAD /actuator/heapdump -> 404
+POST /actuator/shutdown -> 404
+health AFTER controlled POST: 200 {"groups":["liveness","readiness"],"status":"UP"}
+TARGET: {"discoveredLabels": {"__address__": "host.docker.internal:8082", "__always_scrape_classic_histograms__": "false", "__convert_classic_histograms_to_nhcb__": "false", "__metrics_path__": "/actuator/prometheus", "__scheme__": "http", "__scrape_interval__": "5s", "__scrape_native_histograms__": "false", "__scrape_timeout__": "5s", "job": "backend-actuator"}, "labels": {"instance": "host.docker.internal:8082", "job": "backend-actuator"}, "scrapePool": "backend-actuator", "scrapeUrl": "http://host.docker.internal:8082/actuator/prometheus", "globalUrl": "http://host.docker.internal:8082/actuator/prometheus", "lastError": "", "lastScrape": "2026-12-01T18:57:30.9266328Z", "lastScrapeDuration": 0.004797981, "health": "up", "scrapeInterval": "5s", "scrapeTimeout": "5s"}
+up{job="backend-actuator"} => [{"metric": {"__name__": "up", "instance": "host.docker.internal:8082", "job": "backend-actuator"}, "value": [1796151452.394, "1"]}]
+scrape_samples_scraped{job="backend-actuator"} => [{"metric": {"__name__": "scrape_samples_scraped", "instance": "host.docker.internal:8082", "job": "backend-actuator"}, "value": [1796151452.395, "121"]}]
+jvm_memory_used_bytes{job="backend-actuator"} => [{"metric": {"__name__": "jvm_memory_used_bytes", "area": "heap", "id": "G1 Eden Space", "instance": "host.docker.internal:8082", "job": "backend-actuator"}, "value": [1796151452.396, "10485760"]}, {"metric": {"__name__": "jvm_memory_used_bytes", "area": "heap", "id": "G1 Old Gen", "instance": "host.docker.internal:8082", "job": "backend-actuator"}, "value": [1796151452.396, "18874368"]}, {"metric": {"__name__": "jvm_memory_used_bytes", "area": "heap", "id": "G1 Survivor Space", "instance": "host.docker.internal:8082", "job": "backend-actuator"}, "value": [1796151452.396, "1768400"]}, {"metric": {"__name__": "jvm_memory_used_bytes", "area": "nonheap", "id": "CodeHeap 'non-nmethods'", "instance": "host.docker.internal:8082", "job": "backend-actuator"}, "value": [1796151452.396, "1631360"]}, {"metric": {"__name__": "jvm_memory_used_bytes", "area": "nonheap", "id": "CodeHeap 'non-profiled nmethods'", "instance": "host.docker.internal:8082", "job": "backend-actuator"}, "value": [1796151452.396, "3215360"]}, {"metric": {"__name__": "jvm_memory_used_bytes", "area": "nonheap", "id": "CodeHeap 'profiled nmethods'", "instance": "host.docker.internal:8082", "job": "backend-actuator"}, "value": [1796151452.396, "12124928"]}, {"metric": {"__name__": "jvm_memory_used_bytes", "area": "nonheap", "id": "Compressed Class Space", "instance": "host.docker.internal:8082", "job": "backend-actuator"}, "value": [1796151452.396, "6139664"]}, {"metric": {"__name__": "jvm_memory_used_bytes", "area": "nonheap", "id": "Metaspace", "instance": "host.docker.internal:8082", "job": "backend-actuator"}, "value": [1796151452.396, "47267384"]}]
+http_server_requests_seconds_count{job="backend-actuator",uri="/api/transactions/transfer"} => [{"metric": {"__name__": "http_server_requests_seconds_count", "error": "none", "exception": "none", "instance": "host.docker.internal:8082", "job": "backend-actuator", "method": "POST", "outcome": "CLIENT_ERROR", "status": "400", "uri": "/api/transactions/transfer"}, "value": [1796151452.397, "18"]}, {"metric": {"__name__": "http_server_requests_seconds_count", "error": "none", "exception": "none", "instance": "host.docker.internal:8082", "job": "backend-actuator", "method": "POST", "outcome": "SERVER_ERROR", "status": "503", "uri": "/api/transactions/transfer"}, "value": [1796151452.397, "2"]}]
+PASS: live metrics, security checks and real scrape verified; successful transfer NOT TESTED.
